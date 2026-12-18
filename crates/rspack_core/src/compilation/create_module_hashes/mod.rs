@@ -56,19 +56,27 @@ async fn create_module_hashes_pass_impl(compilation: &mut Compilation) -> Result
       let Some(first) = runtimes.next() else {
         continue;
       };
-      let changed = if matches!(previous.mode, RuntimeMode::SingleEntry) {
-        previous
-          .single_runtime
-          .as_ref()
-          .expect("should have single runtime for single entry")
-          != first
-          || runtimes.any(|r| r != first)
-      } else {
-        let keys = std::iter::once(first)
-          .chain(runtimes)
-          .map(get_runtime_key)
-          .collect::<HashSet<_>>();
-        keys.len() != previous.map.len() || previous.map.keys().any(|k| !keys.contains(k))
+      let changed = match previous {
+        RuntimeSpecMap::SingleEntry {
+          runtime: existing, ..
+        } => existing != first || runtimes.any(|r| r != first),
+        RuntimeSpecMap::Map { index, .. } => {
+          if !index.contains_key(first) {
+            true
+          } else {
+            let mut count = 1;
+            let mut changed = false;
+            for runtime in runtimes {
+              count += 1;
+              if !index.contains_key(runtime) {
+                changed = true;
+                break;
+              }
+            }
+            changed || count != index.len()
+          }
+        }
+        RuntimeSpecMap::Empty => true,
       };
       if changed {
         modules.insert(*mi);
