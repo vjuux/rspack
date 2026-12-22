@@ -1,0 +1,12 @@
+Object {
+  btnPrimary: style.module_btn-primary,
+  button: style.module_button,
+  emptyStyles: Object {},
+  missing: undefined,
+  partialMissing: undefined,
+  partialUsed: partial.module_used,
+  styles: Object {
+    btn-primary: style.module_btn-primary,
+    button: style.module_button,
+  },
+}
